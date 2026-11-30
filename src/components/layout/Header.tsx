@@ -86,14 +86,12 @@ export function Header() {
   const { itemCount } = useCartStore()
   const { itemCount: wishlistCount } = useWishlistStore()
 
-  // Scroll listener - runs only in the browser
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20)
     }
 
     handleScroll()
-
     window.addEventListener('scroll', handleScroll, { passive: true })
 
     return () => {
@@ -101,7 +99,6 @@ export function Header() {
     }
   }, [])
 
-  // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -135,50 +132,52 @@ export function Header() {
 
   return (
     <>
+      {/* Announcement Bar stays in normal document flow */}
+      <AnnouncementBar />
+
+      {/* Sticky Navigation */}
       <header
         className={cn(
-          'fixed top-0 left-0 right-0 z-40 transition-all duration-300',
+          'sticky top-0 z-40 w-full transition-all duration-300',
           isScrolled
-            ? 'bg-white/95 backdrop-blur-md shadow-sm'
-            : 'bg-transparent'
+            ? 'bg-white/95 shadow-sm backdrop-blur-md'
+            : 'bg-white shadow-sm'
         )}
       >
-        <AnnouncementBar />
-
         <nav className="relative" aria-label="Main navigation">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between h-16 lg:h-20 gap-4">
+            <div className="flex h-16 items-center justify-between gap-3 sm:gap-4 lg:h-[76px]">
 
-              {/* Logo and mobile menu */}
-              <div className="flex items-center gap-6 flex-1 lg:flex-none">
+              {/* Logo and Mobile Menu */}
+              <div className="flex min-w-0 flex-1 items-center gap-3 lg:flex-none">
                 <button
                   type="button"
                   onClick={handleMobileMenuToggle}
-                  className="lg:hidden p-2 rounded-lg text-primary-900 hover:bg-primary-100 transition-colors"
+                  className="rounded-lg p-2 text-primary-900 transition-colors hover:bg-primary-100 lg:hidden"
                   aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
                   aria-expanded={isMobileMenuOpen}
                 >
                   {isMobileMenuOpen ? (
-                    <X className="w-6 h-6" />
+                    <X className="h-6 w-6" />
                   ) : (
-                    <Menu className="w-6 h-6" />
+                    <Menu className="h-6 w-6" />
                   )}
                 </button>
 
                 <Link
                   href="/"
-                  className="flex items-center gap-2 lg:ml-4"
+                  className="flex shrink-0 items-center gap-2 lg:ml-1"
                   aria-label="AURELIA Home"
                 >
-                  <span className="text-xl lg:text-2xl font-display font-medium tracking-tight text-primary-900">
+                  <span className="font-display text-xl font-medium tracking-tight text-primary-900 sm:text-2xl lg:text-[28px]">
                     AURELIA
                   </span>
                 </Link>
               </div>
 
-              {/* Desktop navigation */}
-              <div className="hidden lg:flex-1 lg:flex lg:justify-center">
-                <div className="flex items-center gap-8">
+              {/* Desktop Navigation */}
+              <div className="hidden min-w-0 flex-1 justify-center lg:flex">
+                <div className="flex items-center gap-2 xl:gap-5">
                   {categories.map((category) => (
                     <DropdownCategory
                       key={category.name}
@@ -190,18 +189,19 @@ export function Header() {
                 </div>
               </div>
 
-              {/* Header actions */}
-              <div className="flex items-center gap-2 lg:gap-4 flex-1 lg:flex-none lg:justify-end">
+              {/* Header Actions */}
+              <div className="flex flex-1 items-center justify-end gap-1.5 sm:gap-2 lg:flex-none lg:gap-3 xl:gap-4">
 
+                {/* Search */}
                 <button
                   type="button"
                   onClick={() => setSearchOpen(true)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary-50 text-primary-500 hover:bg-primary-100 transition-colors lg:px-4 lg:py-2.5"
+                  className="flex items-center gap-2 rounded-lg bg-primary-50 px-3 py-2 text-primary-500 transition-colors hover:bg-primary-100 lg:px-4 lg:py-2.5"
                   aria-label="Search"
                   aria-expanded={searchOpen}
                 >
-                  <Search className="w-5 h-5" />
-                  <span className="hidden sm:inline text-sm font-medium">
+                  <Search className="h-5 w-5" />
+                  <span className="hidden text-sm font-medium sm:inline">
                     Search
                   </span>
                 </button>
@@ -209,13 +209,13 @@ export function Header() {
                 {/* Wishlist */}
                 <Link
                   href="/wishlist"
-                  className="relative p-2 rounded-lg text-primary-600 hover:bg-primary-50 hover:text-primary-900 transition-colors lg:p-2.5"
+                  className="relative rounded-lg p-2 text-primary-600 transition-colors hover:bg-primary-50 hover:text-primary-900 lg:p-2.5"
                   aria-label={`Wishlist ${wishlistCount > 0 ? `(${wishlistCount})` : ''}`}
                 >
-                  <Heart className="w-5 h-5 lg:w-6 lg:h-6" />
+                  <Heart className="h-5 w-5 lg:h-6 lg:w-6" />
 
                   {wishlistCount > 0 && (
-                    <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 bg-accent-500 text-white text-xs font-semibold rounded-full flex items-center justify-center">
+                    <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent-500 px-1 text-xs font-semibold text-white">
                       {wishlistCount > 9 ? '9+' : wishlistCount}
                     </span>
                   )}
@@ -224,41 +224,41 @@ export function Header() {
                 {/* Cart */}
                 <Link
                   href="/cart"
-                  className="relative p-2 rounded-lg text-primary-600 hover:bg-primary-50 hover:text-primary-900 transition-colors lg:p-2.5"
+                  className="relative rounded-lg p-2 text-primary-600 transition-colors hover:bg-primary-50 hover:text-primary-900 lg:p-2.5"
                   aria-label={`Cart ${itemCount > 0 ? `(${itemCount})` : ''}`}
                 >
-                  <ShoppingBag className="w-5 h-5 lg:w-6 lg:h-6" />
+                  <ShoppingBag className="h-5 w-5 lg:h-6 lg:w-6" />
 
                   {itemCount > 0 && (
-                    <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 bg-primary-900 text-white text-xs font-semibold rounded-full flex items-center justify-center">
+                    <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary-900 px-1 text-xs font-semibold text-white">
                       {itemCount > 9 ? '9+' : itemCount}
                     </span>
                   )}
                 </Link>
 
-                {/* Account */}
+                {/* Desktop Account */}
                 <Link
                   href="/login"
-                  className="hidden lg:flex items-center gap-2 px-4 py-2 rounded-lg text-primary-900 hover:bg-primary-50 transition-colors"
+                  className="hidden items-center gap-2 rounded-lg px-4 py-2 text-primary-900 transition-colors hover:bg-primary-50 lg:flex"
                   aria-label="Account"
                 >
-                  <User className="w-5 h-5" />
+                  <User className="h-5 w-5" />
                   <span className="text-sm font-medium">Account</span>
                 </Link>
 
-                <button
-                  type="button"
-                  onClick={handleMobileMenuToggle}
-                  className="lg:hidden p-2 rounded-lg text-primary-600 hover:bg-primary-50 transition-colors"
-                  aria-label="Account menu"
+                {/* Mobile Account */}
+                <Link
+                  href="/login"
+                  className="rounded-lg p-2 text-primary-600 transition-colors hover:bg-primary-50 lg:hidden"
+                  aria-label="Account"
                 >
-                  <User className="w-5 h-5" />
-                </button>
+                  <User className="h-5 w-5" />
+                </Link>
               </div>
             </div>
           </div>
 
-          {/* Mobile navigation */}
+          {/* Mobile Navigation */}
           <AnimatePresence>
             {isMobileMenuOpen && (
               <motion.div
@@ -266,9 +266,9 @@ export function Header() {
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ duration: 0.25 }}
-                className="lg:hidden border-t border-primary-100 bg-white overflow-hidden"
+                className="overflow-hidden border-t border-primary-100 bg-white lg:hidden"
               >
-                <div className="container mx-auto px-4 py-6 space-y-6">
+                <div className="container mx-auto space-y-6 px-4 py-6">
 
                   <button
                     type="button"
@@ -276,9 +276,9 @@ export function Header() {
                       setSearchOpen(true)
                       closeMobileMenu()
                     }}
-                    className="w-full flex items-center gap-3 px-4 py-3 rounded-lg border border-primary-200 bg-primary-50 text-primary-500 text-left"
+                    className="flex w-full items-center gap-3 rounded-lg border border-primary-200 bg-primary-50 px-4 py-3 text-left text-primary-500"
                   >
-                    <Search className="w-5 h-5" />
+                    <Search className="h-5 w-5" />
                     <span>Search products...</span>
                   </button>
 
@@ -294,20 +294,20 @@ export function Header() {
                     ))}
                   </div>
 
-                  <div className="pt-4 border-t border-primary-100 flex gap-3">
+                  <div className="flex gap-3 border-t border-primary-100 pt-4">
                     <Link
                       href="/login"
                       onClick={closeMobileMenu}
-                      className="flex-1 flex items-center justify-center px-4 py-3 rounded-lg bg-primary-900 text-white font-medium hover:bg-primary-800 transition-colors"
+                      className="flex flex-1 items-center justify-center rounded-lg bg-primary-900 px-4 py-3 font-medium text-white transition-colors hover:bg-primary-800"
                     >
-                      <User className="w-5 h-5 mr-2" />
+                      <User className="mr-2 h-5 w-5" />
                       Sign In
                     </Link>
 
                     <Link
                       href="/register"
                       onClick={closeMobileMenu}
-                      className="flex-1 flex items-center justify-center px-4 py-3 rounded-lg border border-primary-200 text-primary-900 font-medium hover:bg-primary-50 transition-colors"
+                      className="flex flex-1 items-center justify-center rounded-lg border border-primary-200 px-4 py-3 font-medium text-primary-900 transition-colors hover:bg-primary-50"
                     >
                       Create Account
                     </Link>
@@ -319,7 +319,7 @@ export function Header() {
         </nav>
       </header>
 
-      {/* Search modal */}
+      {/* Search Modal */}
       <SearchModal
         isOpen={searchOpen}
         onClose={() => setSearchOpen(false)}
@@ -328,7 +328,7 @@ export function Header() {
   )
 }
 
-// Desktop dropdown category
+/* Desktop Dropdown Category */
 function DropdownCategory({
   category,
   activeDropdown,
@@ -349,10 +349,10 @@ function DropdownCategory({
       <Link
         href={category.href}
         className={cn(
-          'flex items-center gap-1.5 px-3 py-2 text-sm font-medium transition-colors rounded-lg',
+          'flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
           isActive
-            ? 'text-accent-600 bg-accent-50'
-            : 'text-primary-900 hover:text-accent-600 hover:bg-primary-50'
+            ? 'bg-accent-50 text-accent-600'
+            : 'text-primary-900 hover:bg-primary-50 hover:text-accent-600'
         )}
         aria-haspopup="true"
         aria-expanded={isActive}
@@ -361,7 +361,7 @@ function DropdownCategory({
 
         <ChevronDown
           className={cn(
-            'w-4 h-4 transition-transform',
+            'h-4 w-4 transition-transform',
             isActive && 'rotate-180'
           )}
         />
@@ -374,14 +374,14 @@ function DropdownCategory({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.15 }}
-            className="absolute top-full left-0 mt-2 w-56 rounded-xl bg-white border border-primary-100 shadow-xl py-2 z-50"
+            className="absolute left-0 top-full z-50 mt-2 w-56 rounded-xl border border-primary-100 bg-white py-2 shadow-xl"
             role="menu"
           >
             {category.subCategories.map((subCategory) => (
               <Link
                 key={subCategory}
                 href={`${category.href}/${subCategory.toLowerCase().replace(/\s+/g, '-')}`}
-                className="block px-4 py-2 text-sm text-primary-900 hover:bg-primary-50 hover:text-accent-600 transition-colors"
+                className="block px-4 py-2 text-sm text-primary-900 transition-colors hover:bg-primary-50 hover:text-accent-600"
                 role="menuitem"
               >
                 {subCategory}
@@ -392,7 +392,7 @@ function DropdownCategory({
 
             <Link
               href={category.href}
-              className="block px-4 py-2 text-sm font-medium text-accent-600 hover:bg-accent-50 transition-colors"
+              className="block px-4 py-2 text-sm font-medium text-accent-600 transition-colors hover:bg-accent-50"
               role="menuitem"
             >
               View All {category.name}
@@ -404,7 +404,7 @@ function DropdownCategory({
   )
 }
 
-// Mobile category accordion
+/* Mobile Category Accordion */
 function MobileCategoryItem({
   category,
   activeDropdown,
@@ -425,14 +425,14 @@ function MobileCategoryItem({
         onClick={() =>
           setActiveDropdown(expanded ? null : category.name)
         }
-        className="w-full flex items-center justify-between py-3 text-left text-sm font-medium text-primary-900"
+        className="flex w-full items-center justify-between py-3 text-left text-sm font-medium text-primary-900"
         aria-expanded={expanded}
       >
         {category.name}
 
         <ChevronDown
           className={cn(
-            'w-4 h-4 transition-transform',
+            'h-4 w-4 transition-transform',
             expanded && 'rotate-180'
           )}
         />
@@ -444,26 +444,28 @@ function MobileCategoryItem({
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="pl-4 space-y-1 pb-3 overflow-hidden"
+            className="overflow-hidden pb-3 pl-4"
           >
-            {category.subCategories.map((subCategory) => (
+            <div className="space-y-1">
+              {category.subCategories.map((subCategory) => (
+                <Link
+                  key={subCategory}
+                  href={`${category.href}/${subCategory.toLowerCase().replace(/\s+/g, '-')}`}
+                  className="block py-2 text-sm text-primary-600 transition-colors hover:text-accent-600"
+                  onClick={onNavigate}
+                >
+                  {subCategory}
+                </Link>
+              ))}
+
               <Link
-                key={subCategory}
-                href={`${category.href}/${subCategory.toLowerCase().replace(/\s+/g, '-')}`}
-                className="block py-2 text-sm text-primary-600 hover:text-accent-600 transition-colors"
+                href={category.href}
+                className="block py-2 text-sm font-medium text-accent-600 hover:text-accent-700"
                 onClick={onNavigate}
               >
-                {subCategory}
+                View All {category.name}
               </Link>
-            ))}
-
-            <Link
-              href={category.href}
-              className="block py-2 text-sm font-medium text-accent-600 hover:text-accent-700"
-              onClick={onNavigate}
-            >
-              View All {category.name}
-            </Link>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -471,33 +473,35 @@ function MobileCategoryItem({
   )
 }
 
-// Announcement bar
+/* Announcement Bar */
 function AnnouncementBar() {
   const [dismissed, setDismissed] = useState(false)
 
   if (dismissed) return null
 
   return (
-    <div className="bg-primary-900 text-white py-2 px-4">
-      <div className="container mx-auto flex items-center justify-between gap-4">
-        <p className="text-sm font-medium text-center flex-1">
-          Complimentary shipping on orders over $500 · 30-day returns · Gift wrapping available
-        </p>
+    <div className="relative flex min-h-12 items-center justify-center bg-primary-950 px-12 py-2 text-white sm:min-h-14">
+      <p className="text-center text-xs font-medium leading-relaxed sm:text-sm">
+        Complimentary shipping on orders over $500
+        <span aria-hidden="true"> · </span>
+        30-day returns
+        <span aria-hidden="true"> · </span>
+        Gift wrapping available
+      </p>
 
-        <button
-          type="button"
-          onClick={() => setDismissed(true)}
-          className="flex-shrink-0 p-1 text-white/60 hover:text-white transition-colors"
-          aria-label="Dismiss announcement"
-        >
-          <X className="w-4 h-4" />
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={() => setDismissed(true)}
+        className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-full p-2 text-white/65 transition-colors hover:bg-white/10 hover:text-white sm:right-5"
+        aria-label="Dismiss announcement"
+      >
+        <X className="h-4 w-4" />
+      </button>
     </div>
   )
 }
 
-// Search modal
+/* Search Modal */
 function SearchModal({
   isOpen,
   onClose,
@@ -516,23 +520,16 @@ function SearchModal({
     }>
   >([])
 
-  // Access document only inside an effect and only in the browser
   useEffect(() => {
-    if (typeof document === 'undefined') return
+    if (!isOpen) return
 
-    if (isOpen) {
-      document.body.style.overflow = 'hidden'
+    document.body.style.overflow = 'hidden'
 
-      const input = document.getElementById('search-modal-input')
-      input?.focus()
-    } else {
-      document.body.style.overflow = ''
-    }
+    const input = document.getElementById('search-modal-input')
+    input?.focus()
 
     return () => {
-      if (typeof document !== 'undefined') {
-        document.body.style.overflow = ''
-      }
+      document.body.style.overflow = ''
     }
   }, [isOpen])
 
@@ -540,8 +537,7 @@ function SearchModal({
     setQuery(value)
 
     if (value.trim().length >= 2) {
-      // Demo search data
-      // Replace this with your actual product search API when available.
+      // Demo data: replace with your product search API when ready.
       setResults([
         {
           id: '1',
@@ -587,7 +583,7 @@ function SearchModal({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4"
+        className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto px-4 pb-8 pt-20"
         onClick={handleClose}
         role="dialog"
         aria-modal="true"
@@ -599,13 +595,13 @@ function SearchModal({
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -20 }}
-          className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden"
+          className="relative w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl"
           onClick={(event) => event.stopPropagation()}
         >
-          {/* Search input */}
-          <div className="p-4 sm:p-6 border-b border-primary-100">
+          {/* Search Input */}
+          <div className="border-b border-primary-100 p-4 sm:p-6">
             <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary-400" />
+              <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-primary-400" />
 
               <input
                 id="search-modal-input"
@@ -613,8 +609,7 @@ function SearchModal({
                 value={query}
                 onChange={(event) => handleSearch(event.target.value)}
                 placeholder="Search for products, categories, brands..."
-                className="w-full px-4 py-3 pl-12 pr-12 text-lg bg-primary-50 border border-primary-200 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-                autoFocus
+                className="w-full rounded-xl border border-primary-200 bg-primary-50 px-4 py-3 pl-12 pr-12 text-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                 aria-label="Search products"
               />
 
@@ -628,17 +623,17 @@ function SearchModal({
                   className="absolute right-4 top-1/2 -translate-y-1/2 p-1 text-primary-400 hover:text-primary-600"
                   aria-label="Clear search"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="h-5 w-5" />
                 </button>
               )}
             </div>
           </div>
 
-          {/* Search results */}
+          {/* Search Results */}
           <div className="max-h-96 overflow-y-auto">
             {query.length >= 2 && results.length > 0 && (
-              <div className="p-4 border-b border-primary-100">
-                <h3 className="text-sm font-semibold text-primary-900 mb-3">
+              <div className="border-b border-primary-100 p-4">
+                <h3 className="mb-3 text-sm font-semibold text-primary-900">
                   Products
                 </h3>
 
@@ -648,21 +643,21 @@ function SearchModal({
                       key={item.id}
                       href={`/products/${item.slug}`}
                       onClick={handleClose}
-                      className="flex items-center gap-3 p-2 rounded-lg hover:bg-primary-50 transition-colors"
+                      className="flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-primary-50"
                     >
-                      <div className="w-12 h-12 rounded-lg overflow-hidden bg-primary-100 flex-shrink-0">
+                      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-primary-100">
                         <img
                           src={item.image}
                           alt={item.name}
-                          className="w-full h-full object-cover"
+                          className="h-full w-full object-cover"
                         />
                       </div>
 
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-primary-900 truncate">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-medium text-primary-900">
                           {item.name}
                         </p>
-                        <p className="text-sm text-accent-600 font-semibold">
+                        <p className="text-sm font-semibold text-accent-600">
                           ${item.price}
                         </p>
                       </div>
@@ -678,11 +673,11 @@ function SearchModal({
               </div>
             )}
 
-            {/* Default search suggestions */}
+            {/* Popular Searches */}
             {!query && (
-              <div className="p-6 space-y-6">
+              <div className="space-y-6 p-6">
                 <div>
-                  <h3 className="text-sm font-semibold text-primary-900 uppercase tracking-wide mb-3">
+                  <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-primary-900">
                     Popular Searches
                   </h3>
 
@@ -692,7 +687,7 @@ function SearchModal({
                         key={term}
                         type="button"
                         onClick={() => handleSearch(term)}
-                        className="px-4 py-2 rounded-full bg-primary-50 text-primary-900 text-sm hover:bg-primary-100 transition-colors"
+                        className="rounded-full bg-primary-50 px-4 py-2 text-sm text-primary-900 transition-colors hover:bg-primary-100"
                       >
                         {term}
                       </button>
@@ -700,18 +695,19 @@ function SearchModal({
                   </div>
                 </div>
 
+                {/* Search Categories */}
                 <div>
-                  <h3 className="text-sm font-semibold text-primary-900 uppercase tracking-wide mb-3">
+                  <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-primary-900">
                     Categories
                   </h3>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {categories.map((category) => (
                       <Link
                         key={category.name}
                         href={category.href}
                         onClick={handleClose}
-                        className="px-4 py-3 rounded-lg bg-primary-50 text-primary-900 text-sm font-medium hover:bg-primary-100 hover:text-accent-600 transition-colors text-center"
+                        className="rounded-lg bg-primary-50 px-4 py-3 text-center text-sm font-medium text-primary-900 transition-colors hover:bg-primary-100 hover:text-accent-600"
                       >
                         {category.name}
                       </Link>
@@ -722,9 +718,9 @@ function SearchModal({
             )}
           </div>
 
-          {/* Keyboard shortcut */}
-          <div className="p-4 border-t border-primary-100 bg-primary-50">
-            <kbd className="px-2 py-1 bg-white border border-primary-200 rounded text-xs text-primary-500 font-mono">
+          {/* Keyboard Shortcut */}
+          <div className="border-t border-primary-100 bg-primary-50 p-4">
+            <kbd className="rounded border border-primary-200 bg-white px-2 py-1 font-mono text-xs text-primary-500">
               Ctrl + K
             </kbd>
 
